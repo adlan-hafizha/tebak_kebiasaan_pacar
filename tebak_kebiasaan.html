@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6fae">
+<title>Kenali Kebiasaanku!</title>
+<style>
+:root{--pink:#ff6fae;--deep:#d83d83;--soft:#fff0f6;--pale:#ffe0ed;--ink:#54263e;--muted:#94677e;--shadow:0 12px 30px rgba(174,54,111,.13);--good:#198754;--bad:#c0395a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 5%,#fff 0 8%,transparent 32%),linear-gradient(145deg,#ffe6f0,#fff5f9 55%,#ffd7e8);padding:18px}
+button,input{font:inherit}button{cursor:pointer}
+.app{width:min(100%,640px);margin:0 auto}
+header{text-align:center;padding:14px 8px 20px}.logo{font-size:40px;line-height:1.2}
+h1{font-size:clamp(25px,6vw,34px);margin:8px 0 4px;color:var(--deep)}
+.subtitle{margin:0;color:var(--muted);font-size:14px}
+.panel{background:rgba(255,255,255,.92);border:1px solid #fff;border-radius:24px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+h2{font-size:19px;margin:0 0 12px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+input{width:100%;border:1.5px solid var(--pale);border-radius:13px;padding:12px;background:#fff8fb;color:var(--ink);outline:none;min-width:0}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff6fae22}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.level{border:1.5px solid var(--pale);background:#fff8fb;border-radius:17px;padding:13px 7px;text-align:center;color:var(--ink);transition:.2s}
+.level .emoji{font-size:24px;display:block;margin-bottom:5px}.level strong{display:block;font-size:14px}
+.level small{color:var(--muted);font-size:11px}.level.active{background:var(--pink);border-color:var(--pink);color:#fff;transform:translateY(-2px)}
+.level.active small{color:#fff4f8}.level:disabled{opacity:.42;cursor:not-allowed}
+.primary,.secondary{width:100%;border:0;border-radius:15px;padding:14px 18px;font-weight:800}
+.primary{background:linear-gradient(100deg,#ff6fae,#e94b94);color:white;box-shadow:0 7px 16px #e94b9438}
+.secondary{background:var(--soft);color:var(--deep);margin-top:9px}
+button:disabled{opacity:.5;cursor:not-allowed}.primary:active,.secondary:active{transform:scale(.99)}
+.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.pill{background:var(--soft);color:var(--deep);padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800}
+.progress{height:8px;background:#ffe4ef;border-radius:10px;overflow:hidden;margin:12px 0 18px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ac4,#e84b94);transition:width .3s}
+.question{font-size:clamp(19px,5vw,24px);line-height:1.35;margin:8px 0 18px}
+.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:-8px 0 16px}
+.choices{display:grid;gap:9px}
+.choice{border:1.5px solid var(--pale);background:#fff9fc;border-radius:14px;padding:13px;text-align:left;color:var(--ink);font-weight:650}
+.choice.selected{border-color:var(--deep);background:#ffe3ef;box-shadow:0 0 0 2px #ff6fae22}
+.turn{font-size:13px;color:var(--deep);font-weight:800;margin-bottom:8px}
+.result{text-align:center;padding:15px 8px}.result .big{font-size:48px}
+.result h2{font-size:24px;color:var(--deep);margin:8px 0}
+.score{font-size:34px;font-weight:900;color:var(--deep);margin:10px 0}
+.note{font-size:13px;color:var(--muted);line-height:1.55}
+.result.good .score{color:var(--good)}.result.bad .score{color:var(--bad)}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.score-card{background:#fff5f9;border:1px solid var(--pale);border-radius:14px;padding:12px 6px}
+.score-card strong{display:block;font-size:20px;color:var(--deep)}.score-card span{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:#a77b91;font-size:11px;padding:8px 0 20px}
+.timer-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff0f6;
+  border: 1px solid #ffe0ed;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  color: #d83d83;
+  font-weight: 700;
+}
+.timer-box strong {
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.timer-box.warning {
+  background: #ffe0e0;
+  color: #c0395a;
+}
+@media(max-width:430px){body{padding:12px}.panel{padding:16px}.levels{gap:6px}.level{padding:11px 4px}.level strong{font-size:12px}.names{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <div class="logo">💕</div>
+  <h1>Kenali Kebiasaanku!</h1>
+  <p class="subtitle">Seberapa baik kalian saling mengenal?</p>
+</header>
+
+<section id="setup" class="panel">
+  <h2>Masukkan Nama Pasanganmu</h2>
+  <div class="names">
+    <div>
+      <label for="name1">NAMA PASANGAN</label>
+      <input id="name1" maxlength="20" value="Nama" placeholder="Masukkan nama">
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Pilih level</h2>
+  <div class="levels">
+    <button class="level active" data-level="0"><span class="emoji">🌷</span><strong>Mudah</strong><small>Hal-hal ringan</small></button>
+    <button class="level" data-level="1" disabled><span class="emoji">🍓</span><strong>Sedang</strong><small>Mulai mengenal</small></button>
+    <button class="level" data-level="2" disabled><span class="emoji">💗</span><strong>Sulit</strong><small>Lebih personal</small></button>
+  </div>
+  <p class="note" style="margin:13px 0 16px">
+  Cara bermain: Jawab 5 pertanyaan pada setiap level.
+  Pilih jawaban yang paling menggambarkan kebiasaanmu.
+  Setiap pertanyaan yang dijawab mendapatkan 1 poin.
+  Selesaikan seluruh 3 level untuk memperoleh skor maksimal 15 poin.
+  </p>
+  <button class="primary" id="start">Mulai bermain ✨</button>
+</section>
+
+<section id="game" class="panel hidden">
+  <div class="topline"><span class="pill" id="levelLabel">🌷 LEVEL MUDAH</span><span class="pill" id="counter">1 / 5</span></div>
+  <div class="progress"><span id="bar"></span></div>
+  <div class="timer-box">
+    <span>⏳ Waktu tersisa</span>
+    <strong id="timerDisplay">01:00</strong>
+  </div>
+  <div class="turn" id="turnLabel"></div>
+  <p class="question" id="question"></p>
+  <p class="hint" id="hint"></p>
+  <div class="choices" id="choices"></div>
+  <button class="primary" id="next" style="margin-top:16px" disabled>Lanjut</button>
+</section>
+
+<section id="reveal" class="panel hidden">
+  <div class="result" id="revealResult">
+    <div class="big" id="resultEmoji">💞</div>
+    <h2 id="resultTitle">Hasil tebakan</h2>
+    <p id="answers" class="note"></p>
+    <p class="score" id="resultScore">+1 poin</p>
+    <p class="note" id="resultNote"></p>
+    <button class="primary" id="continue">Pertanyaan berikutnya</button>
+  </div>
+</section>
+
+<section id="summary" class="panel hidden">
+  <div class="result">
+    <div class="big" id="summaryEmoji">🎀</div>
+    <h2 id="summaryTitle">Level selesai!</h2>
+    <p class="note" id="summaryText"></p>
+    <p class="score" id="summaryScore">0 / 5</p>
+    <div class="score-grid">
+      <div class="score-card"><strong id="correctCount">0</strong><span>Tebakan tepat</span></div>
+      <div class="score-card"><strong id="wrongCount">0</strong><span>Tebakan meleset</span></div>
+      <div class="score-card"><strong id="accuracy">0%</strong><span>Ketepatan</span></div>
+    </div>
+    <p class="note" id="summaryNote"></p>
+    <button class="primary" id="nextLevel">Lanjut ke level berikutnya</button>
+    <button class="secondary" id="restart">Main dari awal</button>
+  </div>
+</section>
+
+<section id="finalSummary" class="panel hidden">
+  <div class="result">
+    <div class="big">🏆</div>
+    <h2>Permainan selesai!</h2>
+    <p class="note" id="finalNames"></p>
+    <p class="score" id="finalScore">0 / 15</p>
+    <h2 id="finalCategory"></h2>
+    <div class="score-grid">
+      <div class="score-card"><strong id="finalCorrect">0</strong><span>Tebakan tepat</span></div>
+      <div class="score-card"><strong id="finalWrong">0</strong><span>Tebakan meleset</span></div>
+      <div class="score-card"><strong id="finalAccuracy">0%</strong><span>Ketepatan</span></div>
+    </div>
+    <p class="note" id="finalNote"></p>
+    <button class="primary" id="restartFinal">Main lagi 💗</button>
+  </div>
+</section>
+
+<footer>Game refleksi kebiasaan sehari-hari · Nikmati proses saling mengenal 💕</footer>
+</main>
+<script>
+
+"use strict";
+
+const levels = [
+ {name:"MUDAH",emoji:"🌷",questions:[
+  ["Kalau bangun tidur, hal pertama yang biasanya dilakukan pasanganmu adalah…",["Lihat HP","Minum air","Ke kamar mandi","Rapiin tempat tidur"]],
+  ["Saat mandi, biasanya pasanganmu menghabiskan waktu…",["Kurang dari 10 menit","10–20 menit","20–30 menit","Lebih dari 30 menit"]],
+  ["Kalau sedang lapar, dia lebih memilih…",["Masak sendiri","Pesan/beli makanan","Cari cemilan","Ngajak pasangan makan"]],
+  ["Kebiasaan sebelum tidur yang paling sering pasanganmu lakukan…",["Scrolling","Menonton sesuatu","Membaca","Langsung tidur"]],
+  ["Saat akhir pekan, paling suka menghabiskan waktu dengan…",["Di rumah saja","Jalan-jalan","Kulineran","Ketemu teman/keluarga"]]
+ ]},
+ {name:"SEDANG",emoji:"🍓",questions:[
+  ["Kalau kamu lagi siap-siap, biasanya pasanganmu…",["Mengingatkan berkali-kali","Menunggu","Ikut membantu","Mulai kesal"]],
+  ["Saat rumah atau kamar kamu berantakan, pasanganmu cenderung…",["Langsung bantu beresin","Ketawain","Beresin bareng","Cuek aja"]],
+  ["Kalau lagi stres atau capek, pasanganmu lebih suka…",["Cerita ke kamu","Menyendiri","Melakukan hobi","Istirahat atau tidur"]],
+  ["Dalam mengatur pengeluaran sehari-hari, pasangan kamu biasanya…",["Mencatat semuanya","Membuat anggaran sederhana","Mengikuti kebutuhan saat itu","Sering spontan membeli sesuatu"]],
+  ["Kalau punya waktu luang bersama, kegiatan yang paling pasanganmu pilih…",["Ngobrol berdua","Nonton film/serial","Makan/jajan bareng","Pergi mencoba tempat baru"]]
+ ]},
+  {name:"SULIT",emoji:"💗",questions:[
+    ["Menurutmu, kebiasaan kecil apa yang paling sering dilakukan pasangan untuk menunjukkan perhatian?",["Ingetin makan atau istirahat","Ngabarin seharian","Bantu tugas/kerjaan","Luangkan waktu dan kasih perhatian penuh"]],
+    ["Ketika menghadapi masalah, bagaimana biasanya pasanganmu merespons?",["Ingin langsung membahasnya","Membutuhkan waktu untuk menenangkan diri","Memikirkan solusi sendiri terlebih dahulu","Menunggu pasangannya membuka obrolan"]],
+    ["Menurutmu, hal sehari-hari apa yang paling ingin diperbaiki pasanganmu dalam hubungan kalian?",["Komunikasi","Perhatian","Pengelolaan waktu","Pengelolaan keuangan"]],
+    ["Kalau lagi capek, dukungan seperti apa yang paling sering dibutuhkan pasangan?",["Didengerin","Bantu selesaiin tugas","Diberi ruang untuk istirahat","Ditemenin"]],
+    ["Menurutmu, kebiasaan sederhana apa yang paling penting bagi pasanganmu untuk dijaga dalam hubungan?",["Bilang makasih","Kasih kabar atau cerita selalu","Meluangkan waktu bersama","Ngobrolin hal yang seru"]]
+  ]}
+];
+
+const $ = id => document.getElementById(id);
+
+let playerName = "Pemain 1";
+let level = 0;
+let qIndex = 0;
+let score = 0;
+let totalScore = 0;
+let levelScore = [0, 0, 0];
+let timerInterval = null;
+let timeLeft = 0;
+
+const levelDurations = [60, 45, 30];
+
+function show(id) {
+  ["setup", "game", "reveal", "summary", "finalSummary"]
+    .forEach(x => $(x).classList.toggle("hidden", x !== id));
+}
+
+function startLevelTimer() {
+  clearInterval(timerInterval);
+
+  timeLeft = levelDurations[level];
+  updateTimerDisplay();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      $("timerDisplay").textContent = "00:00";
+
+      alert("Waktu habis! Permainan selesai.");
+
+      showFinalSummary();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
+  $("timerDisplay").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+
+  $("timerDisplay").parentElement.classList.toggle(
+    "warning",
+    timeLeft <= 10
+  );
+}
+
+function startGame() {
+  playerName = $("name1").value.trim() || "Pemain 1";
+  level = 0;
+  qIndex = 0;
+  score = 0;
+  totalScore = 0;
+  levelScore = [0, 0, 0];
+
+  document.querySelectorAll(".level").forEach(b => {
+    b.disabled = Number(b.dataset.level) !== 0;
+    b.classList.toggle("active", Number(b.dataset.level) === 0);
+  });
+
+  renderQuestion();
+  show("game");
+  startLevelTimer();
+}
+
+function renderQuestion() {
+  const data = levels[level].questions[qIndex];
+
+  $("levelLabel").textContent =
+    levels[level].emoji + " LEVEL " + levels[level].name;
+
+  $("counter").textContent = (qIndex + 1) + " / 5";
+  $("bar").style.width = (qIndex / 5 * 100) + "%";
+
+  $("turnLabel").textContent = "Pasanganmu: " + playerName;
+  $("question").textContent = data[0];
+
+  $("hint").textContent =
+    "Pilih satu jawaban yang paling sesuai dengan kebiasaanmu.";
+
+  $("choices").innerHTML = "";
+
+  data[1].forEach((choice, i) => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.type = "button";
+    btn.textContent = choice;
+
+    btn.onclick = () => {
+      document.querySelectorAll(".choice")
+        .forEach(c => c.classList.remove("selected"));
+
+      btn.classList.add("selected");
+      $("next").disabled = false;
+      $("next").dataset.answer = String(i);
+    };
+
+    $("choices").appendChild(btn);
+  });
+
+  $("next").disabled = true;
+  $("next").textContent = "Simpan jawaban ✨";
+  delete $("next").dataset.answer;
+}
+
+$("start").onclick = startGame;
+
+$("next").onclick = () => {
+  if ($("next").dataset.answer === undefined) return;
+
+  const chosen = Number($("next").dataset.answer);
+  const options = levels[level].questions[qIndex][1];
+
+  // Setiap jawaban yang diselesaikan mendapat 1 poin.
+  score++;
+  totalScore++;
+  levelScore[level]++;
+
+  $("resultEmoji").textContent = "💗";
+  $("resultTitle").textContent = "Jawaban berhasil disimpan!";
+  $("answers").textContent =
+    playerName + ": " + options[chosen];
+
+  $("resultScore").textContent = "+1 poin";
+
+  $("resultNote").textContent =
+    "Terima kasih sudah menjawab! Lanjutkan ke pertanyaan berikutnya.";
+
+  $("revealResult").classList.remove("good", "bad");
+
+  $("continue").textContent =
+    qIndex === 4 ? "Lihat hasil level" : "Pertanyaan berikutnya";
+
+  show("reveal");
+};
+
+$("continue").onclick = () => {
+  if (qIndex === 4) {
+    showLevelSummary();
+  } else {
+    qIndex++;
+    renderQuestion();
+    show("game");
+  }
+};
+
+function showLevelSummary() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  const wrong = 5 - score;
+  const percentage = Math.round(score / 5 * 100);
+
+  $("bar").style.width = "100%";
+
+  $("summaryTitle").textContent =
+    "Level " + levels[level].name + " selesai!";
+
+  $("summaryText").textContent =
+    "Hebat, " + playerName +
+    "! Kamu telah menyelesaikan seluruh pertanyaan level ini.";
+
+  $("summaryScore").textContent = score + " / 5 poin";
+
+  $("correctCount").textContent = score;
+  $("wrongCount").textContent = wrong;
+  $("accuracy").textContent = percentage + "%";
+
+  $("summaryNote").textContent =
+    "Skor menunjukkan jumlah pertanyaan yang telah dijawab, bukan penilaian benar atau salah.";
+
+  if (level < 2) {
+    $("nextLevel").classList.remove("hidden");
+    $("nextLevel").textContent =
+      "Lanjut ke level " + levels[level + 1].name.toLowerCase();
+  } else {
+    $("nextLevel").classList.add("hidden");
+  
+    $("summaryNote").textContent =
+      "Semua level telah selesai. Skor akhir kamu adalah " +
+      totalScore + " dari 15 poin.";
+
+    $("nextLevel").textContent = "Lihat skor akhir";
+    $("nextLevel").classList.remove("hidden");
+    $("nextLevel").onclick = showFinalSummary;
+  }
+
+  show("summary");
+}
+
+$("nextLevel").onclick = () => {
+  if (level >= 2) {
+    showFinalSummary();
+    return;
+  }
+
+  level++;
+  qIndex = 0;
+  score = 0;
+
+  document.querySelectorAll(".level").forEach(b => {
+    b.classList.toggle(
+      "active",
+      Number(b.dataset.level) === level
+    );
+  });
+
+  renderQuestion();
+  show("game");
+  startLevelTimer();
+};
+
+$("restart").onclick = resetGame;
+$("restartFinal").onclick = resetGame;
+
+function resetGame() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  level = 0;
+  qIndex = 0;
+  score = 0;
+  totalScore = 0;
+  levelScore = [0, 0, 0];
+
+  document.querySelectorAll(".level").forEach(b => {
+    const selected = Number(b.dataset.level) === 0;
+    b.disabled = !selected;
+    b.classList.toggle("active", selected);
+  });
+
+  show("setup");
+}
+
+function showFinalSummary() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  const percentage = Math.round(totalScore / 15 * 100);
+
+  $("finalNames").textContent =
+    "Selamat, " + playerName +
+    "! Kamu telah menyelesaikan seluruh level.";
+
+  $("finalScore").textContent = totalScore + " / 15 poin";
+
+  $("finalCorrect").textContent = totalScore;
+  $("finalWrong").textContent = 15 - totalScore;
+  $("finalAccuracy").textContent = percentage + "%";
+
+  $("finalCategory").textContent =
+    "Seluruh permainan telah diselesaikan! 🎉";
+
+  $("finalNote").textContent =
+    "Rincian skor: Mudah " + levelScore[0] +
+    "/5, Sedang " + levelScore[1] +
+    "/5, dan Sulit " + levelScore[2] +
+    "/5. Persentase menunjukkan tingkat penyelesaian pertanyaan.";
+
+  show("finalSummary");
+}
+</script>
+</body>
+</html>
