@@ -95,12 +95,7 @@ footer{text-align:center;color:#a77b91;font-size:11px;padding:8px 0 20px}
     <button class="level" data-level="1" disabled><span class="emoji">🍓</span><strong>Sedang</strong><small>Mulai mengenal</small></button>
     <button class="level" data-level="2" disabled><span class="emoji">💗</span><strong>Sulit</strong><small>Lebih personal</small></button>
   </div>
-  <p class="note" style="margin:13px 0 16px">
-  Cara bermain: Jawab 5 pertanyaan pada setiap level.
-  Pilih jawaban yang paling menggambarkan kebiasaanmu.
-  Setiap pertanyaan yang dijawab mendapatkan 1 poin.
-  Selesaikan seluruh 3 level untuk memperoleh skor maksimal 15 poin.
-  </p>
+  <p class="note" style="margin:13px 0 16px">Cara main: tebak kebiasaan pasanganmu melalui pilihan jawaban yang paling sesuai. Selesaikan 5 pertanyaan di setiap level dan lihat seberapa baik kamu mengenalnya. 💗</p>
   <button class="primary" id="start">Mulai bermain ✨</button>
 </section>
 
@@ -195,7 +190,7 @@ const levels = [
 
 const $ = id => document.getElementById(id);
 
-let playerName = "Pemain 1";
+let partnerName = "Pasangan";
 let level = 0;
 let qIndex = 0;
 let score = 0;
@@ -249,7 +244,7 @@ function updateTimerDisplay() {
 }
 
 function startGame() {
-  playerName = $("name1").value.trim() || "Pemain 1";
+  partnerName = $("name1").value.trim() || "Pasangan";
   level = 0;
   qIndex = 0;
   score = 0;
@@ -275,11 +270,11 @@ function renderQuestion() {
   $("counter").textContent = (qIndex + 1) + " / 5";
   $("bar").style.width = (qIndex / 5 * 100) + "%";
 
-  $("turnLabel").textContent = "Pasanganmu: " + playerName;
+  $("turnLabel").textContent = "Tebak kebiasaan " + partnerName;
   $("question").textContent = data[0];
 
   $("hint").textContent =
-    "Pilih satu jawaban yang paling sesuai dengan kebiasaanmu.";
+    "Menurutmu, jawaban mana yang paling menggambarkan kebiasaan " + partnerName + "?";
 
   $("choices").innerHTML = "";
 
@@ -320,14 +315,14 @@ $("next").onclick = () => {
   levelScore[level]++;
 
   $("resultEmoji").textContent = "💗";
-  $("resultTitle").textContent = "Jawaban berhasil disimpan!";
+  $("resultTitle").textContent = "Hebat, Yayangku!";
   $("answers").textContent =
-    playerName + ": " + options[chosen];
-
+    "Tebakanmu tentang " + partnerName + ": " + options[chosen];
+  
   $("resultScore").textContent = "+1 poin";
-
+  
   $("resultNote").textContent =
-    "Terima kasih sudah menjawab! Lanjutkan ke pertanyaan berikutnya.";
+    "Wah, menarik! Apakah tebakanmu sesuai dengan kebiasaan " + partnerName + " yang sebenarnya?";
 
   $("revealResult").classList.remove("good", "bad");
 
@@ -359,8 +354,7 @@ function showLevelSummary() {
     "Level " + levels[level].name + " selesai!";
 
   $("summaryText").textContent =
-    "Hebat, " + playerName +
-    "! Kamu telah menyelesaikan seluruh pertanyaan level ini.";
+    "Hebat, Yayangku! Kamu berhasil menyelesaikan semua pertanyaan level ini.";
 
   $("summaryScore").textContent = score + " / 5 poin";
 
@@ -376,8 +370,9 @@ function showLevelSummary() {
     $("nextLevel").textContent =
       "Lanjut ke level " + levels[level + 1].name.toLowerCase();
   } else {
-    $("nextLevel").classList.add("hidden");
-  
+    $("nextLevel").classList.remove("hidden");
+    $("nextLevel").textContent = "Lihat skor akhir";
+
     $("summaryNote").textContent =
       "Semua level telah selesai. Skor akhir kamu adalah " +
       totalScore + " dari 15 poin.";
@@ -439,8 +434,8 @@ function showFinalSummary() {
   const percentage = Math.round(totalScore / 15 * 100);
 
   $("finalNames").textContent =
-    "Selamat, " + playerName +
-    "! Kamu telah menyelesaikan seluruh level.";
+    "Selamat, Yayangku! Kamu sudah menyelesaikan seluruh tantangan menebak kebiasaan " +
+    partnerName + ". 💕";
 
   $("finalScore").textContent = totalScore + " / 15 poin";
 
